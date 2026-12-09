@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@dev_tools_cli/vite-web-log — Logs del navegador en tu terminal de Vite</title>
+  <meta
+    name="description"
+    content="Plugin de Vite sin dependencias de runtime que reenvía console.*, errores no capturados y unhandledrejection del navegador directamente a la terminal de Vite."
+  />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="layout-editorial">
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__left">
+        <a href="#top" class="brand">
+          <span class="brand__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+              <rect width="64" height="64" rx="12" fill="#0f6cbd"/>
+              <path d="M18 23l11 9-11 9" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M33 41h13" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand__name--mono">vite-web-log</span>
+        </a>
+        <span class="topbar__divider" aria-hidden="true"></span>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#instalacion">Instalación</a>
+          <a href="#uso">Uso</a>
+          <a href="#vista-previa">Vista previa</a>
+          <a href="#opciones">Opciones</a>
+        </nav>
+      </div>
+      <div class="topbar__actions">
+        <a
+          class="nav-ext"
+          href="https://github.com/DevToolsCli/viteWebLog/releases"
+          target="_blank"
+          rel="noopener"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-github-repo="DevToolsCli/viteWebLog">v0.1.0</span>
+        </a>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="btn btn--quiet btn--sm"
+          aria-label="Cambiar tema de color"
+        >
+          <span id="theme-toggle-label">Tema oscuro</span>
+        </button>
+        <a
+          class="btn btn--subtle btn--sm"
+          href="https://github.com/DevToolsCli/viteWebLog"
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-band">
+      <div class="container hero--split">
+        <div>
+          <p class="hero__eyebrow">DevToolsCli · Plugin de Vite</p>
+          <h1 class="hero__title">Logs del navegador, directo en la terminal de Vite.</h1>
+          <p class="hero__subtitle">
+            Reenvía <code>console.*</code>, <code>console.clear()</code>, errores no capturados y
+            <code>unhandledrejection</code> a la salida del servidor de desarrollo usando el propio WebSocket
+            de HMR de Vite — sin abrir DevTools, sin procesos paralelos y sin afectar producción.
+          </p>
+          <div class="hero__cta">
+            <a href="#instalacion" class="btn btn--primary btn--lg">Instalar ahora</a>
+            <a href="#uso" class="btn btn--secondary btn--lg">Cómo se usa</a>
+          </div>
+        </div>
+
+        <div class="hero-meta" aria-label="Especificaciones técnicas">
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Paquete</span>
+            <span class="hero-meta__value">@dev_tools_cli/vite-web-log</span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Requisitos</span>
+            <span class="hero-meta__value">Node 18+ · Vite 5+</span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Runtime</span>
+            <span class="hero-meta__value">0 dependencias</span>
+          </div>
+          <div class="hero-meta__item">
+            <span class="hero-meta__label">Alcance</span>
+            <span class="hero-meta__value">Solo desarrollo (serve)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--surface" aria-labelledby="por-que-titulo">
+      <div class="container">
+        <div class="section__head">
+          <h2 id="por-que-titulo">Diseñado para no perder el foco</h2>
+          <p>
+            Mantén tu vista en el código y la terminal en lugar de alternar constantemente con el inspector del navegador.
+          </p>
+        </div>
+
+        <div class="modes-grid modes-grid--3">
+          <article class="mode-card">
+            <span class="badge badge--info">Flujo continuo</span>
+            <h3>Sin saltar a DevTools</h3>
+            <p>
+              Ideal cuando trabajas con editor y terminal a pantalla dividida y no quieres sacrificar espacio abriendo paneles del navegador.
+            </p>
+          </article>
+          <article class="mode-card">
+            <span class="badge badge--success">Red local</span>
+            <h3>Depuración en móviles</h3>
+            <p>
+              Al usar <code>vite --host</code> desde un teléfono o tablet, los errores y trazas del dispositivo llegan al instante a tu consola local.
+            </p>
+          </article>
+          <article class="mode-card">
+            <span class="badge badge--warn">Terminal unificada</span>
+            <h3>Visibilidad para tus herramientas</h3>
+            <p>
+              Centraliza el cliente y el servidor en un solo flujo de salida, útil tanto para ti como para scripts o asistentes que leen tu terminal.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="instalacion" class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Instalación</h2>
+          <p>Añádelo como dependencia de desarrollo con tu gestor de paquetes habitual.</p>
+        </div>
+
+        <div class="surface-card" data-pivot-group>
+          <div class="pivot-tabs" role="tablist" aria-label="Gestores de paquetes">
+            <button class="pivot-tab active" role="tab" aria-selected="true" data-tab="npm">npm</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="pnpm">pnpm</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="yarn">yarn</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="bun">bun</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="npm" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>Instalar con <code>npm</code></span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-npm">npm install -D @dev_tools_cli/vite-web-log</code></pre>
+                <button class="copy-btn" type="button" data-copy="cmd-npm">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="pnpm" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>Instalar con <code>pnpm</code></span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-pnpm">pnpm add -D @dev_tools_cli/vite-web-log</code></pre>
+                <button class="copy-btn" type="button" data-copy="cmd-pnpm">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="yarn" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>Instalar con <code>yarn</code></span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-yarn">yarn add -D @dev_tools_cli/vite-web-log</code></pre>
+                <button class="copy-btn" type="button" data-copy="cmd-yarn">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="bun" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>Instalar con <code>bun</code></span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cmd-bun">bun add -d @dev_tools_cli/vite-web-log</code></pre>
+                <button class="copy-btn" type="button" data-copy="cmd-bun">Copiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="message-bar" style="margin-top: 1rem;">
+          <span class="message-bar__icon" aria-hidden="true">i</span>
+          <div>
+            <strong>Sin impacto en producción:</strong> el plugin declara <code>apply: 'serve'</code> y se inyecta únicamente durante <code>vite dev</code>; nunca entra en <code>vite build</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="uso" class="section section--surface">
+      <div class="container">
+        <div class="section__head">
+          <h2>Uso básico</h2>
+          <p>Registra el plugin en tu configuración de Vite y arranca el servidor de desarrollo como de costumbre.</p>
+        </div>
+
+        <div class="surface-card" data-pivot-group>
+          <div class="pivot-tabs" role="tablist" aria-label="Formato de configuración">
+            <button class="pivot-tab active" role="tab" aria-selected="true" data-tab="ts">vite.config.ts</button>
+            <button class="pivot-tab" role="tab" aria-selected="false" data-tab="js">vite.config.js</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="ts" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>1. Registra el plugin</span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cfg-ts">import { defineConfig } from 'vite'
+import { viteWebLog } from '@dev_tools_cli/vite-web-log'
+
+export default defineConfig({
+  plugins: [viteWebLog()],
+})</code></pre>
+                <button class="copy-btn" type="button" data-copy="cfg-ts">Copiar</button>
+              </div>
+            </div>
+
+            <div class="install-step">
+              <div class="step-label">
+                <span>2. Inicia Vite en desarrollo</span>
+              </div>
+              <div class="code-box">
+                <pre><code id="run-dev-ts">npm run dev</code></pre>
+                <button class="copy-btn" type="button" data-copy="run-dev-ts">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="js" role="tabpanel">
+            <div class="install-step">
+              <div class="step-label">
+                <span>1. Registra el plugin (exportación nombrada o por defecto)</span>
+              </div>
+              <div class="code-box">
+                <pre><code id="cfg-js">import { defineConfig } from 'vite'
+import viteWebLog from '@dev_tools_cli/vite-web-log'
+
+export default defineConfig({
+  plugins: [viteWebLog()],
+})</code></pre>
+                <button class="copy-btn" type="button" data-copy="cfg-js">Copiar</button>
+              </div>
+            </div>
+
+            <div class="install-step">
+              <div class="step-label">
+                <span>2. Inicia Vite en desarrollo</span>
+              </div>
+              <div class="code-box">
+                <pre><code id="run-dev-js">npm run dev</code></pre>
+                <button class="copy-btn" type="button" data-copy="run-dev-js">Copiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vista-previa" class="section">
+      <div class="container">
+        <div class="section__head">
+          <h2>Vista previa en terminal</h2>
+          <p>
+            Cada mensaje conserva colores ANSI, hora exacta, estructuras complejas reconstruidas en Node y la ruta <code>archivo:línea</code> de origen.
+          </p>
+        </div>
+
+        <div class="ide-frame" role="region" aria-label="Ejemplo de salida en terminal de Vite">
+          <div class="ide-titlebar">
+            <div class="ide-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span>TERMINAL — vite</span>
+            <span>node</span>
+          </div>
+          <div class="ide-terminal"><span class="t-dim">$</span> <span class="t-cyan">npm run dev</span>
+
+  <span class="t-green">VITE v6.2.0</span>  <span class="t-dim">ready in 148 ms</span>
+
+  <span class="t-green">➜</span>  Local:   <span class="t-cyan">http://localhost:5173/</span>
+  <span class="t-green">➜</span>  Network: <span class="t-cyan">http://192.168.1.42:5173/</span>
+
+<span class="t-dim">14:02:18</span> <span class="t-badge t-badge--log"> LOG   </span> Sesión iniciada { id: <span class="t-yellow">42</span>, role: <span class="t-green">'admin'</span>, active: <span class="t-yellow">true</span> }  <span class="t-dim">/src/auth.ts:27</span>
+<span class="t-dim">14:02:19</span> <span class="t-badge t-badge--info"> INFO  </span> Caché hidratada Map(2) { <span class="t-green">'user'</span> => <span class="t-cyan">[Circular]</span>, <span class="t-green">'ttl'</span> => <span class="t-yellow">300n</span> }  <span class="t-dim">/src/store.ts:14</span>
+<span class="t-dim">14:02:20</span> <span class="t-badge t-badge--warn"> WARN  </span> <span class="t-yellow">El token expirará en menos de 5 minutos</span>  <span class="t-dim">/src/auth.ts:41</span>
+<span class="t-dim">14:02:21</span> <span class="t-badge t-badge--error"> ERROR </span> <span class="t-red">TypeError: Cannot read properties of undefined (reading 'name')</span>
+                 at renderProfile (/src/Profile.tsx:18:24)
+                 at App (/src/App.tsx:9:12)  <span class="t-dim">/src/Profile.tsx:18</span>
+<span class="t-dim">14:02:24</span> <span class="t-badge t-badge--debug"> DEBUG </span> <span class="t-dim">Click capturado { type: 'click', target: </span><span class="t-magenta">&lt;button id="save"&gt;Guardar&lt;/button&gt;</span><span class="t-dim"> }</span>  <span class="t-dim">/src/Form.tsx:52</span></div>
+          <div class="ide-statusbar">
+            <span>⎇ main · HMR WebSocket conectado</span>
+            <span>@dev_tools_cli/vite-web-log</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="opciones" class="section section--surface">
+      <div class="container">
+        <div class="section__head">
+          <h2>Personalización y referencia</h2>
+          <p>Ajusta qué niveles capturar, controla el formato o conecta tu propio manejador de salida.</p>
+        </div>
+
+        <div class="subsection-bar">
+          <h3 class="subsection-title">Recetas frecuentes</h3>
+          <button
+            class="btn btn--subtle btn--xs"
+            id="toggle-all-docs"
+            data-target="doc-accordion"
+            type="button"
+          >
+            Expandir todo
+          </button>
+        </div>
+
+        <div class="doc-accordion" id="doc-accordion">
+          <details class="doc-card" open>
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">levels · enabled</span>
+                <h4>Filtrar niveles y activar bajo demanda</h4>
+                <p>Muestra únicamente advertencias y errores, o enciende el reenvío con una variable de entorno.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <p>Cuando <code>enabled</code> es <code>false</code>, el plugin retorna un no-op sin inyectar el módulo virtual.</p>
+              <div class="code-box">
+                <pre><code id="recipe-filter">viteWebLog({
+  enabled: process.env.WEB_LOGS !== '0',
+  levels: ['warn', 'error'],
+})</code></pre>
+                <button class="copy-btn" type="button" data-copy="recipe-filter">Copiar</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">onLog · colors</span>
+                <h4>Redirigir a un archivo o logger propio</h4>
+                <p>Reemplaza la escritura por defecto en <code>stdout</code> recibiendo el payload estructurado y el texto formateado.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <p>Desactiva los códigos ANSI con <code>colors: false</code> para guardar salidas limpias en disco o integrarlo con tu logger.</p>
+              <div class="code-box">
+                <pre><code id="recipe-onlog">import fs from 'node:fs'
+
+viteWebLog({
+  colors: false,
+  onLog: (_payload, formatted) => {
+    fs.appendFileSync('browser.log', `${formatted}\n`)
+  },
+})</code></pre>
+                <button class="copy-btn" type="button" data-copy="recipe-onlog">Copiar</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="doc-card">
+            <summary class="doc-summary">
+              <div class="doc-summary__main">
+                <span class="doc-cmd">revive · serializer</span>
+                <h4>Serialización segura de tipos complejos</h4>
+                <p>Transporta sin fallos valores que normalmente rompen <code>JSON.stringify</code>.</p>
+              </div>
+              <span class="doc-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="doc-body">
+              <p>
+                Reconstruye fielmente en Node: primitivos, <code>undefined</code>, <code>NaN</code>, <code>Infinity</code>,
+                <code>BigInt</code>, <code>Symbol</code>, funciones con su nombre, referencias circulares
+                (<code>[Circular]</code>), <code>Error</code> (con <code>name</code>, <code>message</code> y <code>stack</code>),
+                <code>Date</code>, <code>RegExp</code>, <code>Map</code>, <code>Set</code>, <code>Event</code>, nodos del DOM,
+                clases personalizadas y propiedades cuyos getters lanzan excepciones.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <h3 class="subsection-title">Opciones de <code>ViteWebLogOptions</code></h3>
+        <div class="table-wrap">
+          <table class="fluent-table">
+            <thead>
+              <tr>
+                <th>Opción</th>
+                <th>Tipo</th>
+                <th>Defecto</th>
+                <th>Descripción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>enabled</code></td>
+                <td><code>boolean</code></td>
+                <td><code>true</code></td>
+                <td>Activa o desactiva el reenvío de logs.</td>
+              </tr>
+              <tr>
+                <td><code>levels</code></td>
+                <td><code>ConsoleLevel[]</code></td>
+                <td><code>['log','info','warn','error','debug']</code></td>
+                <td>Métodos de <code>console</code> a interceptar en el navegador.</td>
+              </tr>
+              <tr>
+                <td><code>captureClear</code></td>
+                <td><code>boolean</code></td>
+                <td><code>true</code></td>
+                <td>Reenvía llamadas a <code>console.clear()</code>.</td>
+              </tr>
+              <tr>
+                <td><code>clearScreen</code></td>
+                <td><code>boolean</code></td>
+                <td><code>true</code></td>
+                <td>Limpia la terminal al recibir <code>console.clear()</code>.</td>
+              </tr>
+              <tr>
+                <td><code>captureErrors</code></td>
+                <td><code>boolean</code></td>
+                <td><code>true</code></td>
+                <td>Reenvía eventos <code>error</code> no capturados de <code>window</code>.</td>
+              </tr>
+              <tr>
+                <td><code>captureRejections</code></td>
+                <td><code>boolean</code></td>
+                <td><code>true</code></td>
+                <td>Reenvía eventos <code>unhandledrejection</code>.</td>
+              </tr>
+              <tr>
+                <td><code>colors</code></td>
+                <td><code>boolean</code></td>
+                <td><code>true</code> (respeta <code>NO_COLOR</code>)</td>
+                <td>Habilita colores ANSI en la salida de terminal.</td>
+              </tr>
+              <tr>
+                <td><code>showTimestamp</code></td>
+                <td><code>boolean</code></td>
+                <td><code>true</code></td>
+                <td>Muestra el prefijo de hora <code>HH:MM:SS</code>.</td>
+              </tr>
+              <tr>
+                <td><code>showSource</code></td>
+                <td><code>boolean</code></td>
+                <td><code>true</code></td>
+                <td>Muestra <code>archivo:línea</code> del llamador cuando está disponible.</td>
+              </tr>
+              <tr>
+                <td><code>maxDepth</code></td>
+                <td><code>number</code></td>
+                <td><code>6</code></td>
+                <td>Profundidad máxima de serialización para objetos y arrays.</td>
+              </tr>
+              <tr>
+                <td><code>maxItems</code></td>
+                <td><code>number</code></td>
+                <td><code>100</code></td>
+                <td>Máximo de elementos por array, objeto, <code>Map</code> o <code>Set</code>.</td>
+              </tr>
+              <tr>
+                <td><code>maxStringLength</code></td>
+                <td><code>number</code></td>
+                <td><code>5000</code></td>
+                <td>Longitud máxima por string antes de truncar.</td>
+              </tr>
+              <tr>
+                <td><code>eventName</code></td>
+                <td><code>string</code></td>
+                <td><code>'vite-web-log'</code></td>
+                <td>Nombre del evento en el WebSocket HMR de Vite.</td>
+              </tr>
+              <tr>
+                <td><code>onLog</code></td>
+                <td><code>(payload, formatted) =&gt; void</code></td>
+                <td><code>undefined</code></td>
+                <td>Manejador personalizado en lugar de escribir en <code>stdout</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p><strong>@dev_tools_cli/vite-web-log</strong> · DevToolsCli · Licencia MIT</p>
+      <div class="footer__links">
+        <a href="#instalacion">Instalación</a>
+        <a href="#uso">Uso</a>
+        <a href="#opciones">Opciones</a>
+        <a href="https://github.com/DevToolsCli/viteWebLog" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
