@@ -1,5 +1,7 @@
 # @dev_tools_cli/vite-web-log
 
+> Parte de [**DevToolsCli**](https://github.com/DevToolsCli) · [Documentación](https://devtoolscli.github.io/viteWebLog/) · [Catálogo de herramientas](https://devtoolscli.github.io/.github/)
+
 Lleva todos los logs y errores del navegador directamente a la terminal donde corre Vite, sin abrir DevTools, sin procesos paralelos y sin puertos extra.
 
 ## Por qué existe
